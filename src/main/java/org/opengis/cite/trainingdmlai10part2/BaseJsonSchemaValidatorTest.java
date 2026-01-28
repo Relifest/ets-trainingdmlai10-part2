@@ -28,10 +28,8 @@ public class BaseJsonSchemaValidatorTest {
 
                 if (enumVal.contains("Abstract")) {
                     obj.remove("enum");
-                    String suffix = enumVal.replace("AI_", "").replace("Abstract", "");
-                    if (!suffix.isEmpty()) {
-                        obj.put("pattern", "^.*" + suffix + "$");
-                    }
+                    String pattern = "^" + enumVal.replace("Abstract", ".*") + "$";
+                    obj.put("pattern", pattern);
                 }
             }
 
@@ -40,10 +38,8 @@ public class BaseJsonSchemaValidatorTest {
 
                 if (constVal.contains("Abstract")) {
                     obj.remove("const");
-                    String suffix = constVal.replace("AI_", "").replace("Abstract", "");
-                    if (!suffix.isEmpty()) {
-                        obj.put("pattern", "^.*" + suffix + "$");
-                    }
+                    String pattern = "^" + constVal.replace("Abstract", ".*") + "$";
+                    obj.put("pattern", pattern);
                 }
             }
 

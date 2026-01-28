@@ -51,7 +51,7 @@ public class AITrainingDatasetTest extends CommonFixture {
         }
 
         String schemaToApply = SCHEMA_PATH + "ai_trainingDataset.json";
-        String targetType = "AI_AbstractTrainingDataset";
+        String targetType = "AI_.*TrainingDataset";
 
         StringBuffer sb = new StringBuffer();
 
@@ -61,7 +61,7 @@ public class AITrainingDatasetTest extends CommonFixture {
             JsonSchema schema = tester.getJsonSchemaFromUrl(schemaToApply);
             JsonNode rootNode = tester.getNodeFromFile(testSubject);
 
-            if (rootNode.has("type") && rootNode.get("type").asText().equals(targetType)) {
+            if (rootNode.has("type") && rootNode.get("type").asText().matches(targetType)) {
                 Set<ValidationMessage> errors = schema.validate(rootNode);
                 Iterator it = errors.iterator();
                 while (it.hasNext()) {
