@@ -3,3 +3,5 @@
 src/main/resources/test-run-props.xml
 target/
 /target
+
+.idea

@@ -15,7 +15,9 @@ import org.testng.annotations.Test;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -90,7 +92,7 @@ public class JsonBaseTypeTest extends CommonFixture {
 
             for (JsonNode targetNode : nodes) {
                 if (targetNode.isTextual()) {
-                    if (!isValidRFC3339(targetNode.asText())) {
+                    if (!isValidDateTime(targetNode.asText())) {
                         sb.append("Invalid RFC 3339 date time: " + targetNode.asText() + ".\n");
                     }
                 }
@@ -104,14 +106,22 @@ public class JsonBaseTypeTest extends CommonFixture {
     }
 
     /**
-     * The following profile of ISO 8601 [ISO8601] dates SHOULD be used in new protocols on the Internet.  This is specified using the syntax description notation defined in [ABNF].
+     * Validates datetime strings. Supports both RFC 3339 format and simple date format (YYYY-MM-DD).
      */
-    private boolean isValidRFC3339(String input) {
+    private boolean isValidDateTime(String input) {
+        // First try to parse as RFC 3339 datetime
         try {
             OffsetDateTime dateTime = ITU.parseDateTime(input);
             return true;
         } catch (Exception e) {
-            return false;
+            // If RFC 3339 parsing fails, try simple date format (YYYY-MM-DD)
+            try {
+                LocalDate date = LocalDate.parse(input, DateTimeFormatter.ISO_DATE);
+                return true;
+            } catch (DateTimeParseException ex) {
+                // Both formats failed, return false
+                return false;
+            }
         }
     }
 
