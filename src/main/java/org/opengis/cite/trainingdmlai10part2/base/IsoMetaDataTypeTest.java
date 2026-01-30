@@ -190,15 +190,24 @@ public class IsoMetaDataTypeTest extends CommonFixture {
             List<JsonNode> nodes = JsonUtils.findNodesByNames(node, arrayToFetch);
 
             for (JsonNode targetNode : nodes) {
-                for (int i = 0; i < targetNode.size(); i++) {
-                    JsonNode currentNode = targetNode.get(i);
-                    String nodeClass = currentNode.getClass().toString();
-                    if (nodeClass.endsWith("com.fasterxml.jackson.databind.node.ObjectNode")) {
-                        Set<ValidationMessage> errors = schema.validate(currentNode);
-                        Iterator it = errors.iterator();
-                        while (it.hasNext()) {
-                            sb.append("Item " + i + " has error " + it.next() + ".\n");
+                if (targetNode == null || targetNode.isNull()) {
+                    sb.append("Found null 'scope' node. Skipping.\n");
+                    continue;
+                }
+
+                if (targetNode.isObject()) {
+                    Set<ValidationMessage> errors = schema.validate(targetNode);
+                    if (!errors.isEmpty()) {
+                        sb.append("Scope validation errors:\n");
+                        for (ValidationMessage error : errors) {
+                            sb.append("  - " + error.getMessage() + "\n");
                         }
+                    }
+                } else {
+                    sb.append("Scope must be an object. Found type: " +
+                            targetNode.getNodeType() + "\n");
+                    if (targetNode.isValueNode()) {
+                        sb.append("Value: " + targetNode.asText() + "\n");
                     }
                 }
             }
